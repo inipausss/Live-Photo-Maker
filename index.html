@@ -3,158 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>LiveFrame Maker</title>
 <style>
   :root {
-    --bg: #ececeb; --card: #fff; --ink: #121214; --mute: #8a8a90; --track: #e4e4e8;
-    --accent: #0a84ff; --grad: linear-gradient(150deg, #4a9dff 0%, #35c9d8 60%, #3fd6a0 100%);
-    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06);
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0e0e10; --card: #1b1b1f; --ink: #f4f4f6; --mute: #8f8f97; --track: #34343a; --shadow: 0 1px 2px #0006, 0 10px 30px #0006; }
+    --bg: #efeff0; --card: #fff; --ink: #0f0f11; --mute: #86868b; --line: #ececf0; --tile: #f3f3f6;
+    --accent: #0a84ff; --grad: linear-gradient(160deg, #5aa8ff 0%, #3fc4e0 55%, #46d6a8 100%);
+    --shadow: 0 0 0 .5px rgba(0,0,0,.04), 0 2px 6px rgba(0,0,0,.03), 0 12px 32px rgba(0,0,0,.05);
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 460px; margin: 0 auto; padding: 28px 16px 150px; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 150px; }
+  .label { color: var(--mute); font-size: 13px; }
+  [hidden] { display: none !important; }
 
   /* header */
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo {
-    width: 48px; height: 48px; border-radius: 14px; background: var(--grad);
-    display: grid; place-items: center; box-shadow: 0 6px 16px rgba(53,201,216,.35), inset 0 1px 0 #fff6;
-  }
-  .brand b { font-size: 17px; letter-spacing: -.01em; }
-  .brand small { display: block; color: var(--mute); font-size: 13px; }
-  .eyebrow { margin: 28px 0 4px; color: var(--mute); font-size: 14px; }
-  h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.1; letter-spacing: -.025em; font-weight: 600; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--grad); display: grid; place-items: center;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+  .chip { font-size: 12px; color: var(--mute); background: var(--card); padding: 6px 11px; border-radius: 99px; box-shadow: var(--shadow); }
+  .hero { margin: 36px 0 24px; }
+  .eyebrow { color: var(--mute); font-size: 14px; margin-bottom: 6px; }
+  h1 { margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -.03em; font-weight: 600; }
   h1 span { color: var(--mute); }
 
   /* cards */
-  .card { background: var(--card); border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
-  .label { color: var(--mute); font-size: 13px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-  .grid .card { margin: 0; padding: 18px 20px 16px; }
-  .stat-ico { width: 28px; height: 28px; color: var(--ink); }
-  .stat-num { font-size: 40px; font-weight: 600; letter-spacing: -.03em; margin-top: 18px; line-height: 1; }
-  .stat-num small { font-size: 18px; color: var(--mute); font-weight: 500; margin-left: 2px; }
-  .stat-num + .label { margin-top: 8px; }
+  .card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: var(--shadow); }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .layout { display: grid; gap: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ico { width: 36px; height: 36px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; }
+  .ico svg { width: 18px; height: 18px; }
+  .num { font-size: 38px; font-weight: 600; letter-spacing: -.035em; line-height: 1; margin: 22px 0 8px; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 17px; font-weight: 500; color: var(--mute); margin-left: 2px; letter-spacing: 0; }
 
-  /* upload */
-  #drop { display: block; text-align: center; padding: 34px 20px; cursor: pointer; transition: transform .15s; }
-  #drop.over { transform: scale(1.015); outline: 2px dashed var(--accent); }
-  #drop .fab { margin: 0 auto 14px; pointer-events: none; }
-  #drop h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
-  #drop p { margin: 0; color: var(--mute); font-size: 14px; }
+  /* dropzone */
+  #drop { display: block; padding: 10px; cursor: pointer; }
+  .dz { border: 1.5px dashed #d6d6dc; border-radius: 16px; padding: 46px 20px; text-align: center; transition: border-color .15s, background .15s; }
+  #drop:hover .dz, #drop.over .dz { border-color: var(--accent); background: #f6faff; }
+  .dz .ico { width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 16px; }
+  .dz .ico svg { width: 24px; height: 24px; }
+  .dz h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+  .dz p { margin: 0 0 18px; color: var(--mute); font-size: 14px; }
+  .btn { display: inline-block; background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 14px; font-weight: 500; }
   #file { display: none; }
+  .loading { display: none; }
+  .busy .idle { display: none; }
+  .busy .loading { display: block; }
+  .busy { cursor: progress !important; }
+  .track { height: 4px; border-radius: 9px; background: var(--line); overflow: hidden; width: 160px; margin: 0 auto 14px; }
+  .track i { display: block; height: 100%; width: 40%; border-radius: 9px; background: var(--grad); animation: slide 1.1s ease-in-out infinite; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 
   /* video */
-  .video-card { padding: 10px; }
-  video { display: block; width: 100%; max-height: 52vh; background: #000; border-radius: 16px; }
+  .video-card { padding: 10px 10px 4px; }
+  video { display: block; width: 100%; max-height: 60vh; background: #000; border-radius: 16px; }
+  .vfoot { display: flex; justify-content: space-between; align-items: center; padding: 10px 8px 8px; }
+  .swap { font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; }
 
   /* sliders */
-  .slider { padding: 12px 0; }
-  .slider + .slider { border-top: 1px solid var(--track); }
-  .slider .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-  .slider .top span { font-size: 16px; font-weight: 500; }
+  .slider { padding: 14px 0; }
+  .slider:first-child { padding-top: 0; }
+  .slider + .slider { border-top: 1px solid var(--line); }
+  .slider .top2 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .slider .top2 span { font-weight: 500; }
   .slider output { color: var(--mute); font-variant-numeric: tabular-nums; font-size: 15px; }
   input[type=range] {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; outline: none; margin: 8px 0;
-    background: linear-gradient(to right, var(--accent) var(--p, 0%), var(--track) var(--p, 0%));
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 4px; border-radius: 99px; outline: none; margin: 10px 0;
+    background: linear-gradient(to right, var(--accent) var(--p, 0%), #e3e3e8 var(--p, 0%));
   }
   input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0;
-    box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.15); cursor: grab;
+    -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 0; cursor: grab;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 2px 6px rgba(0,0,0,.22);
   }
-  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 2px 6px rgba(0,0,0,.22); }
+  .tip { margin: 8px 0 0; }
 
-  /* result */
+  /* message / result */
+  #msg { margin-top: 16px; max-width: 560px; margin-inline: auto; font-size: 15px; }
   #msg:empty { display: none; }
-  #msg { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  #msg b { display: block; font-size: 17px; margin-bottom: 6px; }
-  #msg.err b { color: #e5484d; }
-  #msg .hint { display: block; margin-top: 10px; color: var(--mute); }
+  .done { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .done b { display: block; font-size: 17px; letter-spacing: -.01em; }
+  .ok { width: 36px; height: 36px; border-radius: 50%; background: #e6f8ee; color: #1f9d55; display: grid; place-items: center; flex: none; }
+  .ok svg { width: 18px; height: 18px; }
+  .err .ok { background: #fdeaea; color: #d92d2d; }
+  .files { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .files li { background: var(--tile); border-radius: 12px; padding: 10px 14px; font-size: 14px; overflow-wrap: anywhere; }
+  .errtxt { overflow-wrap: anywhere; color: #444; font-size: 14px; }
 
   /* floating bar */
   .bar { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-         width: min(460px, 100% - 32px); display: flex; gap: 12px; align-items: center; }
-  .pill {
-    flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px;
-    background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(18px) saturate(1.6);
-    -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow);
-  }
-  .pill button {
-    display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--ink);
-    font: inherit; font-size: 11px; font-weight: 500; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-  }
-  .pill button.on, .pill button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-  .pill svg { width: 22px; height: 22px; }
-  .pill input {
-    flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px;
-    padding: 10px 12px 10px 8px; outline: none; border-left: 1px solid var(--track); margin-left: 6px; border-radius: 0;
-  }
+         width: min(480px, 100% - 32px); display: flex; gap: 12px; align-items: center; z-index: 5; }
+  .pill { flex: 1; min-width: 0; display: flex; align-items: center; padding: 6px; border-radius: 999px;
+          background: rgba(255,255,255,.78); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+          box-shadow: var(--shadow); }
+  .pill button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--ink);
+                 font: inherit; font-size: 11px; font-weight: 500; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  .pill button:hover { background: rgba(0,0,0,.05); }
+  .pill button svg { width: 22px; height: 22px; }
+  .pill input { flex: 1; min-width: 0; border: 0; border-left: 1px solid var(--line); margin-left: 6px; background: none; color: var(--ink);
+                font: inherit; font-size: 15px; padding: 10px 12px 10px 14px; outline: none; border-radius: 0; }
   .pill input::placeholder { color: var(--mute); }
-  .fab {
-    flex: none; width: 68px; height: 68px; border-radius: 50%; border: 0; background: var(--grad); color: #fff;
-    display: grid; place-items: center; cursor: pointer; font: inherit; font-size: 10px; font-weight: 600;
-    box-shadow: 0 10px 24px rgba(53,201,216,.45), inset 0 1px 0 #fff7; transition: transform .12s;
+  .fab { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 0; background: var(--grad); color: #fff; cursor: pointer;
+         display: grid; place-items: center; font: inherit; font-size: 10px; font-weight: 600; letter-spacing: .01em;
+         box-shadow: 0 8px 22px rgba(63,196,224,.30), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -10px 18px rgba(255,255,255,.10);
+         transition: transform .12s; }
+  .fab:active { transform: scale(.95); }
+  .fab:disabled { opacity: .55; cursor: progress; }
+  .fab svg { width: 24px; height: 24px; display: block; margin: 0 auto 1px; }
+
+  @media (min-width: 880px) {
+    main { max-width: 1000px; padding-top: 32px; }
+    h1 { font-size: 46px; }
+    .hero { margin: 44px 0 30px; }
+    .layout { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .col.sticky { position: sticky; top: 24px; }
+    .dz { padding: 72px 20px; }
+    .bar { width: 560px; }
   }
-  .fab:active { transform: scale(.94); }
-  .fab:disabled { opacity: .6; cursor: progress; }
-  .fab svg { width: 26px; height: 26px; display: block; margin: 0 auto 1px; }
-  [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="brand">
-    <div class="logo" aria-hidden="true">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+  <div class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      LiveFrame Maker
     </div>
-    <div><b>LiveFrame Maker</b><small>Video ke Live Photo</small></div>
+    <span class="chip">Diproses lokal</span>
   </div>
 
-  <div class="eyebrow">Diproses lokal di Mac kamu</div>
-  <h1>Bikin Live Photo<br><span>dari videomu</span></h1>
+  <div class="hero">
+    <div class="eyebrow">Video ke Live Photo</div>
+    <h1>Bikin Live Photo<br><span>dari videomu</span></h1>
+  </div>
 
   <label id="drop" class="card" for="file">
-    <div class="fab" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-2.5v8l-5-2.5"/></svg>
+    <div class="dz">
+      <div class="idle">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        </div>
+        <h2>Tarik video ke sini</h2>
+        <p>MP4 atau MOV, klip pendek lebih cepat</p>
+        <span class="btn">Pilih file</span>
+      </div>
+      <div class="loading">
+        <div class="track"><i></i></div>
+        <b id="loadtxt">Menyalin video…</b>
+        <p class="label" style="margin:4px 0 0">Ini terjadi di Mac kamu sendiri, tidak ada yang dikirim ke internet.</p>
+      </div>
     </div>
-    <h2>Pilih video</h2>
-    <p>Klik atau seret file ke sini · MP4, MOV</p>
   </label>
   <input type="file" id="file" accept="video/*">
 
-  <div id="editor" hidden>
-    <div class="card video-card"><video id="v" controls playsinline muted></video></div>
-
-    <div class="grid">
-      <div class="card">
-        <svg class="stat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
-        <div class="stat-num"><span id="dur">0.00</span><small>s</small></div>
-        <div class="label">Durasi potongan</div>
-      </div>
-      <div class="card">
-        <svg class="stat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>
-        <div class="stat-num"><span id="coverS">0.00</span><small>s</small></div>
-        <div class="label">Frame cover</div>
+  <div id="editor" class="layout" hidden>
+    <div class="col sticky">
+      <div class="card video-card">
+        <video id="v" controls playsinline muted></video>
+        <div class="vfoot">
+          <label class="swap" for="file">Ganti video</label>
+          <span class="label" id="total"></span>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="slider"><div class="top"><span>Mulai</span><output id="startO">0.00 s</output></div>
-        <input type="range" id="start" min="0" step="0.01" value="0" aria-label="Mulai"></div>
-      <div class="slider"><div class="top"><span>Selesai</span><output id="endO">0.00 s</output></div>
-        <input type="range" id="end" min="0" step="0.01" aria-label="Selesai"></div>
-      <div class="slider"><div class="top"><span>Cover</span><output id="coverO">0.00 s</output></div>
-        <input type="range" id="cover" min="0" step="0.01" value="0" aria-label="Frame cover"></div>
-      <p class="label" style="margin:6px 0 0">Live Photo biasanya sekitar 3 detik.</p>
+    <div class="col">
+      <div class="grid">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></div>
+          <div class="num"><span id="dur">0.00</span><small>s</small></div>
+          <div class="label">Durasi potongan</div>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></div>
+          <div class="num"><span id="coverS">0.00</span><small>s</small></div>
+          <div class="label">Frame cover</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slider"><div class="top2"><span>Mulai</span><output id="startO">0.00 s</output></div>
+          <input type="range" id="start" min="0" step="0.01" value="0" aria-label="Mulai"></div>
+        <div class="slider"><div class="top2"><span>Selesai</span><output id="endO">0.00 s</output></div>
+          <input type="range" id="end" min="0" step="0.01" aria-label="Selesai"></div>
+        <div class="slider"><div class="top2"><span>Cover</span><output id="coverO">0.00 s</output></div>
+          <input type="range" id="cover" min="0" step="0.01" value="0" aria-label="Frame cover"></div>
+        <p class="label tip">Live Photo biasanya sekitar 3 detik.</p>
+      </div>
     </div>
   </div>
 
@@ -176,13 +221,29 @@
 <script>
 const $ = id => document.getElementById(id);
 const fmt = n => (+n).toFixed(2);
-let vid = null, loopTimer = null;
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+let vid = null, loopTimer = null, ready = false, triedPreview = false, guard = null;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", body: body instanceof Blob ? body : JSON.stringify(body) });
+  let j = {};
+  try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.error || "Server error " + r.status);
+  return j;
+}
+function show(html, cls = "") { $("msg").className = "card " + cls; $("msg").innerHTML = html; }
+function fail(e) {
+  clearTimeout(guard);
+  $("drop").hidden = false; $("drop").classList.remove("busy");
+  show('<div class="done"><span class="ok">' + CROSS + '</span><b>Gagal</b></div><div class="errtxt">' + esc(e.message || e) + "</div>", "err");
+}
 
 function paint(k) {  // isi warna track slider sampai posisi thumb
   const el = $(k), p = el.max > 0 ? (el.value / el.max) * 100 : 0;
   el.style.setProperty("--p", p + "%");
 }
-
 function sync(changed) {
   let s = +$("start").value, e = +$("end").value, c = +$("cover").value;
   if (changed === "start" && s >= e) e = Math.min(s + 0.1, +$("end").max);
@@ -196,23 +257,44 @@ function sync(changed) {
 }
 ["start", "end", "cover"].forEach(k => $(k).addEventListener("input", () => sync(k)));
 
+/* Video tidak bisa diputar browser (codec/format)? Minta server bikin salinan pratinjau H.264. */
+async function preview() {
+  if (ready) return;
+  if (triedPreview) return fail(new Error("Video ini tidak bisa dibuka di browser. Coba format MP4 atau MOV (H.264)."));
+  triedPreview = true;
+  $("loadtxt").textContent = "Menyiapkan pratinjau…";
+  try {
+    const j = await api("/preview", { id: vid });
+    $("v").src = "/video/" + j.id;
+    guard = setTimeout(() => !ready && preview(), 20000);
+  } catch (e) { fail(e); }
+}
+
+$("v").onerror = preview;
+$("v").onloadedmetadata = () => {
+  const v = $("v"), d = v.duration;
+  if (!isFinite(d) || d <= 0) return preview();
+  ready = true; clearTimeout(guard);
+  ["start", "end", "cover"].forEach(k => $(k).max = d);
+  $("start").value = 0; $("end").value = Math.min(3, d); $("cover").value = 0;
+  $("total").textContent = "Total " + fmt(d) + " s";
+  $("drop").hidden = true; $("drop").classList.remove("busy");
+  $("editor").hidden = false; $("bar").hidden = false;
+  sync("cover");
+};
+
 async function load(f) {
   if (!f) return;
-  $("msg").textContent = "Mengunggah…";
-  const r = await fetch("/upload", { method: "POST", body: f });
-  vid = (await r.json()).id;
-  const v = $("v");
-  v.src = "/video/" + vid;
-  v.onloadedmetadata = () => {
-    const d = v.duration;
-    ["start", "end", "cover"].forEach(k => $(k).max = d);
-    $("start").value = 0; $("end").value = Math.min(3, d); $("cover").value = 0;
-    $("editor").hidden = false; $("bar").hidden = false; $("drop").hidden = true; $("msg").textContent = "";
-    $("name").value = f.name.replace(/\.[^.]+$/, "");
-    sync("cover");
-  };
+  clearTimeout(guard); ready = false; triedPreview = false;
+  show(""); $("editor").hidden = true; $("bar").hidden = true;
+  $("drop").hidden = false; $("drop").classList.add("busy"); $("loadtxt").textContent = "Menyalin video…";
+  try { vid = (await api("/upload", f)).id; } catch (e) { return fail(e); }
+  $("name").value = f.name.replace(/\.[^.]+$/, "");
+  $("loadtxt").textContent = "Memuat pratinjau…";
+  guard = setTimeout(() => !ready && preview(), 6000);  // Safari kadang diam saja, jangan sampai nyangkut
+  $("v").src = "/video/" + vid;
 }
-$("file").onchange = e => load(e.target.files[0]);
+$("file").onchange = e => { load(e.target.files[0]); e.target.value = ""; };
 ["dragover", "dragenter"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.add("over"); }));
 ["dragleave", "drop"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
 $("drop").addEventListener("drop", e => load(e.dataTransfer.files[0]));
@@ -224,19 +306,16 @@ $("loop").onclick = () => {
   loopTimer = setInterval(() => { if (v.currentTime >= e) { v.pause(); clearInterval(loopTimer); } }, 30);
 };
 
-const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 $("go").onclick = async () => {
-  $("msg").className = "card"; $("msg").textContent = "Memproses…"; $("go").disabled = true;
+  $("go").disabled = true;
+  show('<div class="done" style="margin:0"><span class="ok" style="background:var(--tile);color:var(--mute)">…</span><b>Memproses…</b></div>');
   try {
-    const r = await fetch("/export", { method: "POST", body: JSON.stringify({
-      id: vid, start: +$("start").value, end: +$("end").value, cover: +$("cover").value, name: $("name").value }) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error);
-    $("msg").innerHTML = "<b>Selesai ✔</b>" + esc(j.image) + "\n" + esc(j.video) +
-      '<span class="hint">Seret kedua file sekaligus ke Photos, atau AirDrop ke iPhone.</span>';
-  } catch (err) {
-    $("msg").className = "card err"; $("msg").innerHTML = "<b>Gagal</b>" + esc(String(err.message || err));
-  }
+    const j = await api("/export", { id: vid, start: +$("start").value, end: +$("end").value, cover: +$("cover").value, name: $("name").value });
+    const base = p => p.split("/").pop(), folder = j.image.split("/").slice(-3, -1).join("/");
+    show('<div class="done"><span class="ok">' + CHECK + '</span><div><b>Live Photo siap</b><span class="label">Tersimpan di ' + esc(folder) + "</span></div></div>" +
+      '<ul class="files"><li>' + esc(base(j.image)) + "</li><li>" + esc(base(j.video)) + "</li></ul>" +
+      '<p class="label" style="margin:0">Seret kedua file sekaligus ke Photos, atau AirDrop ke iPhone.</p>');
+  } catch (e) { fail(e); $("drop").hidden = true; }
   $("go").disabled = false;
   $("msg").scrollIntoView({ behavior: "smooth", block: "center" });
 };
