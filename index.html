@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveFrame Maker</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  video { width: 100%; max-height: 60vh; background: #000; border-radius: 8px; }
+  .row { display: flex; gap: .5rem; align-items: center; margin: .75rem 0; flex-wrap: wrap; }
+  .row label { min-width: 5.5rem; }
+  input[type=range] { flex: 1; }
+  button { padding: .5rem 1rem; border-radius: 6px; border: 1px solid #8884; cursor: pointer; }
+  button.main { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  #msg { margin-top: 1rem; white-space: pre-wrap; }
+  .err { color: #d33; }
+</style>
+</head>
+<body>
+<h1>LiveFrame Maker</h1>
+<p>Pilih video, atur potongan dan frame cover, lalu export jadi Live Photo.</p>
+<input type="file" id="file" accept="video/*">
+
+<div id="editor" hidden>
+  <video id="v" controls playsinline muted></video>
+
+  <div class="row"><label>Mulai</label><input type="range" id="start" min="0" step="0.01" value="0"><output id="startO">0.00</output>s</div>
+  <div class="row"><label>Selesai</label><input type="range" id="end" min="0" step="0.01"><output id="endO">0.00</output>s</div>
+  <div class="row"><label>Cover</label><input type="range" id="cover" min="0" step="0.01" value="0"><output id="coverO">0.00</output>s</div>
+  <div class="row"><span>Durasi: <b id="dur">0.00</b>s</span> <span>(Live Photo biasanya ±3 detik)</span></div>
+
+  <div class="row">
+    <button id="loop">▶ Putar potongan</button>
+    <input id="name" placeholder="nama file" value="live">
+    <button class="main" id="go">Export Live Photo</button>
+  </div>
+</div>
+<div id="msg"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let vid = null, loopTimer = null;
+const fmt = n => (+n).toFixed(2);
+
+function sync(changed) {
+  let s = +$("start").value, e = +$("end").value, c = +$("cover").value;
+  if (changed === "start" && s >= e) e = Math.min(s + 0.1, +$("end").max);
+  if (changed === "end" && e <= s) s = Math.max(e - 0.1, 0);
+  c = Math.min(Math.max(c, s), e);  // cover harus di dalam potongan
+  $("start").value = s; $("end").value = e; $("cover").value = c;
+  $("startO").value = fmt(s); $("endO").value = fmt(e); $("coverO").value = fmt(c);
+  $("dur").textContent = fmt(e - s);
+  $("v").currentTime = changed === "end" ? e : changed === "start" ? s : c;  // scrub preview
+}
+["start", "end", "cover"].forEach(k => $(k).addEventListener("input", () => sync(k)));
+
+$("file").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  $("msg").textContent = "Mengunggah…";
+  const r = await fetch("/upload", { method: "POST", body: f });
+  vid = (await r.json()).id;
+  const v = $("v");
+  v.src = "/video/" + vid;
+  v.onloadedmetadata = () => {
+    const d = v.duration;
+    ["start", "end", "cover"].forEach(k => $(k).max = d);
+    $("start").value = 0; $("end").value = Math.min(3, d); $("cover").value = 0;
+    $("editor").hidden = false; $("msg").textContent = "";
+    $("name").value = f.name.replace(/\.[^.]+$/, "");
+    sync("cover");
+  };
+};
+
+$("loop").onclick = () => {
+  clearInterval(loopTimer);
+  const v = $("v"), s = +$("start").value, e = +$("end").value;
+  v.currentTime = s; v.play();
+  loopTimer = setInterval(() => { if (v.currentTime >= e) { v.pause(); clearInterval(loopTimer); } }, 30);
+};
+
+$("go").onclick = async () => {
+  $("msg").className = ""; $("msg").textContent = "Memproses…"; $("go").disabled = true;
+  const r = await fetch("/export", { method: "POST", body: JSON.stringify({
+    id: vid, start: +$("start").value, end: +$("end").value, cover: +$("cover").value, name: $("name").value }) });
+  const j = await r.json();
+  $("go").disabled = false;
+  if (!r.ok) { $("msg").className = "err"; $("msg").textContent = "Gagal: " + j.error; return; }
+  $("msg").textContent = "Selesai ✔\n" + j.image + "\n" + j.video +
+    "\n\nSeret kedua file ke Photos (atau AirDrop ke iPhone) bersamaan.";
+};
+</script>
+</body>
+</html>
