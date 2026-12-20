@@ -40,4 +40,4 @@ Hasil ada di `~/Pictures/LivePhotos/`. Seret **kedua file sekaligus** ke Photos,
 
 ## Status tes
 
-Bagian ffmpeg dan server sudah dites di Linux dengan `makelive` di-stub. Bagian pairing `makelive` dan tampilan di browser belum dites di Mac sungguhan.
+Server, ffmpeg, dan tampilan web sudah dites di Linux (Chrome headless) dengan `makelive` di-stub. Bagian pairing `makelive` belum dites di Mac sungguhan.

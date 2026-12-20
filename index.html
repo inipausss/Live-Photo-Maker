@@ -2,46 +2,186 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LiveFrame Maker</title>
 <style>
-  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-  body { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-  video { width: 100%; max-height: 60vh; background: #000; border-radius: 8px; }
-  .row { display: flex; gap: .5rem; align-items: center; margin: .75rem 0; flex-wrap: wrap; }
-  .row label { min-width: 5.5rem; }
-  input[type=range] { flex: 1; }
-  button { padding: .5rem 1rem; border-radius: 6px; border: 1px solid #8884; cursor: pointer; }
-  button.main { background: #0a84ff; color: #fff; border-color: #0a84ff; }
-  #msg { margin-top: 1rem; white-space: pre-wrap; }
-  .err { color: #d33; }
+  :root {
+    --bg: #ececeb; --card: #fff; --ink: #121214; --mute: #8a8a90; --track: #e4e4e8;
+    --accent: #0a84ff; --grad: linear-gradient(150deg, #4a9dff 0%, #35c9d8 60%, #3fd6a0 100%);
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e0e10; --card: #1b1b1f; --ink: #f4f4f6; --mute: #8f8f97; --track: #34343a; --shadow: 0 1px 2px #0006, 0 10px 30px #0006; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 460px; margin: 0 auto; padding: 28px 16px 150px; }
+
+  /* header */
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 14px; background: var(--grad);
+    display: grid; place-items: center; box-shadow: 0 6px 16px rgba(53,201,216,.35), inset 0 1px 0 #fff6;
+  }
+  .brand b { font-size: 17px; letter-spacing: -.01em; }
+  .brand small { display: block; color: var(--mute); font-size: 13px; }
+  .eyebrow { margin: 28px 0 4px; color: var(--mute); font-size: 14px; }
+  h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.1; letter-spacing: -.025em; font-weight: 600; }
+  h1 span { color: var(--mute); }
+
+  /* cards */
+  .card { background: var(--card); border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .label { color: var(--mute); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid .card { margin: 0; padding: 18px 20px 16px; }
+  .stat-ico { width: 28px; height: 28px; color: var(--ink); }
+  .stat-num { font-size: 40px; font-weight: 600; letter-spacing: -.03em; margin-top: 18px; line-height: 1; }
+  .stat-num small { font-size: 18px; color: var(--mute); font-weight: 500; margin-left: 2px; }
+  .stat-num + .label { margin-top: 8px; }
+
+  /* upload */
+  #drop { display: block; text-align: center; padding: 34px 20px; cursor: pointer; transition: transform .15s; }
+  #drop.over { transform: scale(1.015); outline: 2px dashed var(--accent); }
+  #drop .fab { margin: 0 auto 14px; pointer-events: none; }
+  #drop h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  #drop p { margin: 0; color: var(--mute); font-size: 14px; }
+  #file { display: none; }
+
+  /* video */
+  .video-card { padding: 10px; }
+  video { display: block; width: 100%; max-height: 52vh; background: #000; border-radius: 16px; }
+
+  /* sliders */
+  .slider { padding: 12px 0; }
+  .slider + .slider { border-top: 1px solid var(--track); }
+  .slider .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .slider .top span { font-size: 16px; font-weight: 500; }
+  .slider output { color: var(--mute); font-variant-numeric: tabular-nums; font-size: 15px; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; outline: none; margin: 8px 0;
+    background: linear-gradient(to right, var(--accent) var(--p, 0%), var(--track) var(--p, 0%));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.15); cursor: grab;
+  }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+
+  /* result */
+  #msg:empty { display: none; }
+  #msg { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #msg b { display: block; font-size: 17px; margin-bottom: 6px; }
+  #msg.err b { color: #e5484d; }
+  #msg .hint { display: block; margin-top: 10px; color: var(--mute); }
+
+  /* floating bar */
+  .bar { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+         width: min(460px, 100% - 32px); display: flex; gap: 12px; align-items: center; }
+  .pill {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow);
+  }
+  .pill button {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--ink);
+    font: inherit; font-size: 11px; font-weight: 500; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .pill button.on, .pill button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .pill svg { width: 22px; height: 22px; }
+  .pill input {
+    flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px;
+    padding: 10px 12px 10px 8px; outline: none; border-left: 1px solid var(--track); margin-left: 6px; border-radius: 0;
+  }
+  .pill input::placeholder { color: var(--mute); }
+  .fab {
+    flex: none; width: 68px; height: 68px; border-radius: 50%; border: 0; background: var(--grad); color: #fff;
+    display: grid; place-items: center; cursor: pointer; font: inherit; font-size: 10px; font-weight: 600;
+    box-shadow: 0 10px 24px rgba(53,201,216,.45), inset 0 1px 0 #fff7; transition: transform .12s;
+  }
+  .fab:active { transform: scale(.94); }
+  .fab:disabled { opacity: .6; cursor: progress; }
+  .fab svg { width: 26px; height: 26px; display: block; margin: 0 auto 1px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<h1>LiveFrame Maker</h1>
-<p>Pilih video, atur potongan dan frame cover, lalu export jadi Live Photo.</p>
-<input type="file" id="file" accept="video/*">
-
-<div id="editor" hidden>
-  <video id="v" controls playsinline muted></video>
-
-  <div class="row"><label>Mulai</label><input type="range" id="start" min="0" step="0.01" value="0"><output id="startO">0.00</output>s</div>
-  <div class="row"><label>Selesai</label><input type="range" id="end" min="0" step="0.01"><output id="endO">0.00</output>s</div>
-  <div class="row"><label>Cover</label><input type="range" id="cover" min="0" step="0.01" value="0"><output id="coverO">0.00</output>s</div>
-  <div class="row"><span>Durasi: <b id="dur">0.00</b>s</span> <span>(Live Photo biasanya ±3 detik)</span></div>
-
-  <div class="row">
-    <button id="loop">▶ Putar potongan</button>
-    <input id="name" placeholder="nama file" value="live">
-    <button class="main" id="go">Export Live Photo</button>
+<main>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+    </div>
+    <div><b>LiveFrame Maker</b><small>Video ke Live Photo</small></div>
   </div>
+
+  <div class="eyebrow">Diproses lokal di Mac kamu</div>
+  <h1>Bikin Live Photo<br><span>dari videomu</span></h1>
+
+  <label id="drop" class="card" for="file">
+    <div class="fab" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-2.5v8l-5-2.5"/></svg>
+    </div>
+    <h2>Pilih video</h2>
+    <p>Klik atau seret file ke sini · MP4, MOV</p>
+  </label>
+  <input type="file" id="file" accept="video/*">
+
+  <div id="editor" hidden>
+    <div class="card video-card"><video id="v" controls playsinline muted></video></div>
+
+    <div class="grid">
+      <div class="card">
+        <svg class="stat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
+        <div class="stat-num"><span id="dur">0.00</span><small>s</small></div>
+        <div class="label">Durasi potongan</div>
+      </div>
+      <div class="card">
+        <svg class="stat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>
+        <div class="stat-num"><span id="coverS">0.00</span><small>s</small></div>
+        <div class="label">Frame cover</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="slider"><div class="top"><span>Mulai</span><output id="startO">0.00 s</output></div>
+        <input type="range" id="start" min="0" step="0.01" value="0" aria-label="Mulai"></div>
+      <div class="slider"><div class="top"><span>Selesai</span><output id="endO">0.00 s</output></div>
+        <input type="range" id="end" min="0" step="0.01" aria-label="Selesai"></div>
+      <div class="slider"><div class="top"><span>Cover</span><output id="coverO">0.00 s</output></div>
+        <input type="range" id="cover" min="0" step="0.01" value="0" aria-label="Frame cover"></div>
+      <p class="label" style="margin:6px 0 0">Live Photo biasanya sekitar 3 detik.</p>
+    </div>
+  </div>
+
+  <div id="msg" class="card"></div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="pill">
+    <button id="loop" type="button">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Putar
+    </button>
+    <input id="name" placeholder="nama file" aria-label="Nama file" autocomplete="off">
+  </div>
+  <button class="fab" id="go" type="button" aria-label="Export Live Photo" title="Export Live Photo">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Export</span>
+  </button>
 </div>
-<div id="msg"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-let vid = null, loopTimer = null;
 const fmt = n => (+n).toFixed(2);
+let vid = null, loopTimer = null;
+
+function paint(k) {  // isi warna track slider sampai posisi thumb
+  const el = $(k), p = el.max > 0 ? (el.value / el.max) * 100 : 0;
+  el.style.setProperty("--p", p + "%");
+}
 
 function sync(changed) {
   let s = +$("start").value, e = +$("end").value, c = +$("cover").value;
@@ -49,14 +189,15 @@ function sync(changed) {
   if (changed === "end" && e <= s) s = Math.max(e - 0.1, 0);
   c = Math.min(Math.max(c, s), e);  // cover harus di dalam potongan
   $("start").value = s; $("end").value = e; $("cover").value = c;
-  $("startO").value = fmt(s); $("endO").value = fmt(e); $("coverO").value = fmt(c);
-  $("dur").textContent = fmt(e - s);
+  $("startO").value = fmt(s) + " s"; $("endO").value = fmt(e) + " s"; $("coverO").value = fmt(c) + " s";
+  $("dur").textContent = fmt(e - s); $("coverS").textContent = fmt(c);
+  ["start", "end", "cover"].forEach(paint);
   $("v").currentTime = changed === "end" ? e : changed === "start" ? s : c;  // scrub preview
 }
 ["start", "end", "cover"].forEach(k => $(k).addEventListener("input", () => sync(k)));
 
-$("file").onchange = async ev => {
-  const f = ev.target.files[0]; if (!f) return;
+async function load(f) {
+  if (!f) return;
   $("msg").textContent = "Mengunggah…";
   const r = await fetch("/upload", { method: "POST", body: f });
   vid = (await r.json()).id;
@@ -66,11 +207,15 @@ $("file").onchange = async ev => {
     const d = v.duration;
     ["start", "end", "cover"].forEach(k => $(k).max = d);
     $("start").value = 0; $("end").value = Math.min(3, d); $("cover").value = 0;
-    $("editor").hidden = false; $("msg").textContent = "";
+    $("editor").hidden = false; $("bar").hidden = false; $("drop").hidden = true; $("msg").textContent = "";
     $("name").value = f.name.replace(/\.[^.]+$/, "");
     sync("cover");
   };
-};
+}
+$("file").onchange = e => load(e.target.files[0]);
+["dragover", "dragenter"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => load(e.dataTransfer.files[0]));
 
 $("loop").onclick = () => {
   clearInterval(loopTimer);
@@ -79,15 +224,21 @@ $("loop").onclick = () => {
   loopTimer = setInterval(() => { if (v.currentTime >= e) { v.pause(); clearInterval(loopTimer); } }, 30);
 };
 
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 $("go").onclick = async () => {
-  $("msg").className = ""; $("msg").textContent = "Memproses…"; $("go").disabled = true;
-  const r = await fetch("/export", { method: "POST", body: JSON.stringify({
-    id: vid, start: +$("start").value, end: +$("end").value, cover: +$("cover").value, name: $("name").value }) });
-  const j = await r.json();
+  $("msg").className = "card"; $("msg").textContent = "Memproses…"; $("go").disabled = true;
+  try {
+    const r = await fetch("/export", { method: "POST", body: JSON.stringify({
+      id: vid, start: +$("start").value, end: +$("end").value, cover: +$("cover").value, name: $("name").value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    $("msg").innerHTML = "<b>Selesai ✔</b>" + esc(j.image) + "\n" + esc(j.video) +
+      '<span class="hint">Seret kedua file sekaligus ke Photos, atau AirDrop ke iPhone.</span>';
+  } catch (err) {
+    $("msg").className = "card err"; $("msg").innerHTML = "<b>Gagal</b>" + esc(String(err.message || err));
+  }
   $("go").disabled = false;
-  if (!r.ok) { $("msg").className = "err"; $("msg").textContent = "Gagal: " + j.error; return; }
-  $("msg").textContent = "Selesai ✔\n" + j.image + "\n" + j.video +
-    "\n\nSeret kedua file ke Photos (atau AirDrop ke iPhone) bersamaan.";
+  $("msg").scrollIntoView({ behavior: "smooth", block: "center" });
 };
 </script>
 </body>
